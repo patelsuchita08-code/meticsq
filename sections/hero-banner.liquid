@@ -1,0 +1,495 @@
+<section class="luxury-slider">
+
+  <div class="slider-wrapper">
+
+    {% for block in section.blocks %}
+
+      <div class="slide {% if forloop.first %}active{% endif %}">
+
+        {% if block.settings.slide_image != blank %}
+          <img
+            src="{{ block.settings.slide_image | image_url: width: 3000 }}"
+            alt="{{ block.settings.heading }}"
+            loading="lazy"
+          >
+        {% endif %}
+
+        <!-- OVERLAY -->
+
+        <div class="slider-overlay">
+
+          <div class="slider-content">
+
+            {% if block.settings.heading != blank %}
+              <h1>{{ block.settings.heading }}</h1>
+            {% endif %}
+
+            {% if block.settings.button_text != blank %}
+              <a
+                href="{{ block.settings.button_link }}"
+                class="hero-btn"
+              >
+                {{ block.settings.button_text }}
+              </a>
+            {% endif %}
+
+          </div>
+
+        </div>
+
+      </div>
+
+    {% endfor %}
+
+  </div>
+
+  <!-- PREV -->
+
+ <button class="slider-arrow prev" aria-label="Previous Slide">
+
+<svg xmlns="http://www.w3.org/2000/svg" 
+     width="40" 
+     height="40" 
+     viewBox="0 0 24 24" 
+     fill="none">
+
+  <path 
+    d="M15 4L7 12L15 20" 
+    stroke="white" 
+    stroke-width="2.5" 
+    stroke-linecap="round" 
+    stroke-linejoin="round"/>
+
+</svg>
+
+</button>
+
+<button class="slider-arrow next" aria-label="Next Slide">
+
+<svg xmlns="http://www.w3.org/2000/svg" 
+     width="40" 
+     height="40" 
+     viewBox="0 0 24 24" 
+     fill="none">
+
+  <path 
+    d="M9 4L17 12L9 20" 
+    stroke="white" 
+    stroke-width="2.5" 
+    stroke-linecap="round" 
+    stroke-linejoin="round"/>
+
+</svg>
+
+</button>
+
+</section>
+
+<style>
+
+.luxury-slider{
+  position: relative;
+  width: 100%;
+  height: {{ section.settings.section_height }}px;
+  overflow: hidden;
+}
+
+/* WRAPPER */
+
+.slider-wrapper{
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* SLIDE */
+
+.slide{
+  position: absolute;
+  inset: 0;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transition: opacity .7s ease;
+}
+
+.slide.active{
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+}
+
+/* IMAGE */
+
+
+{% comment %} .slide img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+background: #000;
+} {% endcomment %}
+.slide img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+/* OVERLAY */
+
+.slider-overlay{
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  z-index: 3;
+}
+
+/* CONTENT */
+
+.slider-content{
+  width: 100%;
+
+  background: #00000080;
+
+  padding: 28px 20px 22px;
+
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 18px;
+}
+
+/* HEADING */
+
+.slider-content h1{
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 58px;
+  font-weight: 300;
+  line-height: 1.2;
+
+  max-width: 950px;
+}
+
+/* BUTTON */
+
+.hero-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 170px;
+  height: 48px;
+
+  padding: 0 24px;
+
+  background: #f8f1eb;
+  color: #000000;
+
+  text-decoration: none;
+
+  border-radius: 4px;
+  border: none;
+
+  font-size: 15px;
+  font-weight: 500;
+  text-transform: uppercase;
+
+  transition: .3s ease;
+}
+
+.hero-btn:hover{
+  background: #ffffff;
+}
+
+/* ARROWS */
+
+.slider-arrow{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 60px;
+  height: 60px;
+
+  border: none;
+  background: transparent;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  z-index: 10;
+}
+
+.slider-arrow.prev{
+  left: 15px;
+}
+
+.slider-arrow.next{
+  right: 15px;
+}
+
+.slider-arrow svg{
+  width: 40px;
+  height: 40px;
+}
+
+/* MOBILE */
+
+@media screen and (max-width: 768px){
+
+  .luxury-slider{
+    height: 70vh; /* pehle 100vh tha */
+    min-height: 500px;
+  }
+
+  .slide{
+    position: absolute;
+    inset: 0;
+  }
+
+  .slide img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+  }
+
+  /* overlay bottom me */
+  .slider-overlay{
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 0;
+  }
+
+  .slider-content{
+    width: 100%;
+    padding: 20px 15px;
+    gap: 12px;
+    background: rgba(0,0,0,0.45);
+  }
+
+  .slider-content h1{
+    font-size: 28px;
+    line-height: 1.3;
+    max-width: 100%;
+  }
+
+  .hero-btn{
+    min-width: 140px;
+    height: 42px;
+    font-size: 13px;
+  }
+
+  .slider-arrow{
+    width: 40px;
+    height: 40px;
+  }
+
+  .slider-arrow svg{
+    width: 26px;
+    height: 26px;
+  }
+}
+
+
+/* SMALL MOBILE */
+
+@media screen and (max-width: 480px){
+
+  .luxury-slider{
+    height: 65vh; /* pehle 26vh tha */
+    min-height: 420px;
+  }
+
+  .slide img{
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .slider-content{
+    padding: 16px 12px;
+  }
+
+  .slider-content h1{
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .hero-btn{
+    min-width: 120px;
+    height: 40px;
+    font-size: 12px;
+  }
+
+}
+
+</style>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+  const slider = document.querySelector(".luxury-slider");
+
+  if(!slider) return;
+
+  const slides = slider.querySelectorAll(".slide");
+  const nextBtn = slider.querySelector(".next");
+  const prevBtn = slider.querySelector(".prev");
+
+  let current = 0;
+  let autoSlide;
+
+  function showSlide(index){
+
+    slides.forEach((slide) => {
+      slide.classList.remove("active");
+    });
+
+    slides[index].classList.add("active");
+  }
+
+  function nextSlide(){
+
+    current++;
+
+    if(current >= slides.length){
+      current = 0;
+    }
+
+    showSlide(current);
+  }
+
+  function prevSlide(){
+
+    current--;
+
+    if(current < 0){
+      current = slides.length - 1;
+    }
+
+    showSlide(current);
+  }
+
+  nextBtn.addEventListener("click", function(){
+    nextSlide();
+    resetAutoSlide();
+  });
+
+  prevBtn.addEventListener("click", function(){
+    prevSlide();
+    resetAutoSlide();
+  });
+
+  function startAutoSlide(){
+
+    autoSlide = setInterval(function(){
+      nextSlide();
+    }, 4000);
+
+  }
+
+  function resetAutoSlide(){
+
+    clearInterval(autoSlide);
+    startAutoSlide();
+
+  }
+
+  startAutoSlide();
+
+});
+
+</script>
+
+{% schema %}
+{
+  "name": "Luxury Hero Slider",
+
+  "settings": [
+
+    {
+      "type": "range",
+      "id": "section_height",
+      "label": "Desktop Height",
+      "min": 400,
+      "max": 1000,
+      "step": 50,
+      "unit": "px",
+      "default": 700
+    }
+
+  ],
+
+  "blocks": [
+
+    {
+      "type": "slide",
+      "name": "Slide",
+
+      "settings": [
+
+        {
+          "type": "image_picker",
+          "id": "slide_image",
+          "label": "Slide Image"
+        },
+
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Fashionable Cakes Uniquely Crafted, For all Occasion"
+        },
+
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "Shop Now"
+        },
+
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        }
+
+      ]
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "Luxury Hero Slider",
+
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

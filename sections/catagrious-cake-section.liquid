@@ -1,0 +1,422 @@
+{% comment %}
+  Cake Categories Section - Shopify Section
+  Two-column image cards with category labels and configurable arrow links
+{% endcomment %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;600;700&display=swap');
+
+  .cake-categories-section {
+    width: 100%;
+    background: #fff;
+    padding: {{ section.settings.section_padding_top }}px 0 {{ section.settings.section_padding_bottom }}px;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .cake-categories-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: {{ section.settings.gap }}px;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: 0 {{ section.settings.side_padding }}px;
+  }
+
+  .cake-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: {{ section.settings.border_radius }}px;
+    /* Landscape ratio — tall enough to show cake beautifully */
+    aspect-ratio: 9 / 11;
+    cursor: pointer;
+    display: block;
+    text-decoration: none;
+    background: #111;
+  }
+
+  .cake-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    {% comment %} transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94); {% endcomment %}
+    display: block;
+  }
+
+  {% comment %} .cake-card:hover .cake-card__image {
+    transform: scale(1.05);
+  } {% endcomment %}
+
+  /* No separate overlay div needed — bottom bar provides contrast */
+  .cake-card__overlay {
+    display: none;
+  }
+
+  .cake-card__content {
+      position: absolute;
+    bottom: 70px;
+    left: 0px;
+    {% comment %} right: 220px; {% endcomment %}
+    padding: 14px 18px;
+    background: rgba(28, 28, 28, 0.60);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+    {% comment %} width: 391px; {% endcomment %}
+    height: 100px;
+}
+
+  .cake-card__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cake-card__subtitle {
+    display: block;
+    font-size: 18px;
+    font-weight: 500;
+    color: #ffffff !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    letter-spacing: 0.02em;
+    margin-bottom: 5px;
+    text-transform: none;
+    /* Hard reset any theme highlight */
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .cake-card__title {
+    display: block;
+    font-size:36px;
+    font-weight: 500;
+    color: #ffffff !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    {% comment %} text-overflow: ellipsis; {% endcomment %}
+    padding: 0;
+    -webkit-text-fill-color: #fff;
+  }
+
+  .cake-card__arrow {
+    width: 38px;
+    height: 38px;
+    {% comment %} border-radius: 50%; {% endcomment %}
+    margin-left: 8px;
+    {% comment %} background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.40); {% endcomment %}
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+  }
+
+  {% comment %} .cake-card:hover .cake-card__arrow {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: #fff;
+    transform: translateX(4px);
+  } {% endcomment %}
+
+  .cake-card__arrow svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 600px) {
+    .cake-categories-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 0 10px;
+    }
+
+    .cake-card {
+      aspect-ratio: 4 / 3;
+    }
+
+    {% comment %} .cake-card__content {
+      padding: 14px 14px 14px;
+    } {% endcomment %}
+
+    .cake-card__title {
+      font-size: 16px;
+    }
+
+    .cake-card__subtitle {
+      font-size: 10px;
+    }
+
+
+  .cake-card__content {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 12px 14px;
+    gap: 6px;
+  }
+
+  .cake-card__arrow {
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+  }
+
+
+    {% comment %} .cake-card__arrow {
+      width: 32px;
+      height: 32px;
+    } {% endcomment %}
+
+    .cake-card__arrow svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  /* ── Tablet ── */
+  @media (min-width: 601px) and (max-width: 900px) {
+    .cake-card {
+      aspect-ratio: 3 / 4;
+    }
+
+    .cake-card__title {
+      font-size: 16px;
+    }
+
+    .cake-card__subtitle {
+      font-size: 10px;
+    }
+
+    .cake-card__content {
+      padding: 15px 16px;
+    }
+  }
+</style>
+
+<section class="cake-categories-section" id="cake-categories-{{ section.id }}">
+  <div class="cake-categories-grid">
+
+    {% comment %} Card 1 {% endcomment %}
+    <a
+      class="cake-card"
+      href="{{ section.settings.card1_link }}"
+      {% if section.settings.card1_link_new_tab %}target="_blank" rel="noopener"{% endif %}
+    >
+      {%- if section.settings.card1_image != blank -%}
+        <img
+          class="cake-card__image"
+          src="{{ section.settings.card1_image | img_url: '800x' }}"
+          srcset="{{ section.settings.card1_image | img_url: '400x' }} 400w,
+                  {{ section.settings.card1_image | img_url: '800x' }} 800w"
+          alt="{{ section.settings.card1_image.alt | escape | default: section.settings.card1_title }}"
+          loading="lazy"
+          width="800"
+        >
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'cake-card__image' }}
+      {%- endif -%}
+      <div class="cake-card__overlay"></div>
+      <div class="cake-card__content">
+        <div class="cake-card__text">
+          <span class="cake-card__subtitle">{{ section.settings.card1_subtitle }}</span>
+          <span class="cake-card__title">{{ section.settings.card1_title }}</span>
+        </div>
+        <div class="cake-card__arrow">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+    </a>
+
+    {% comment %} Card 2 {% endcomment %}
+    <a
+      class="cake-card"
+      href="{{ section.settings.card2_link }}"
+      {% if section.settings.card2_link_new_tab %}target="_blank" rel="noopener"{% endif %}
+    >
+      {%- if section.settings.card2_image != blank -%}
+        <img
+          class="cake-card__image"
+          src="{{ section.settings.card2_image | img_url: '800x' }}"
+          srcset="{{ section.settings.card2_image | img_url: '400x' }} 400w,
+                  {{ section.settings.card2_image | img_url: '800x' }} 800w"
+          alt="{{ section.settings.card2_image.alt | escape | default: section.settings.card2_title }}"
+          loading="lazy"
+          width="800"
+        >
+      {%- else -%}
+        {{ 'product-2' | placeholder_svg_tag: 'cake-card__image' }}
+      {%- endif -%}
+      <div class="cake-card__overlay"></div>
+      <div class="cake-card__content">
+        <div class="cake-card__text">
+          <span class="cake-card__subtitle">{{ section.settings.card2_subtitle }}</span>
+          <span class="cake-card__title">{{ section.settings.card2_title }}</span>
+        </div>
+        <div class="cake-card__arrow">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cake Categories",
+  "tag": "section",
+  "class": "cake-categories-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Width",
+      "default": 1300
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap Between Cards",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "side_padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Side Padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Border Radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Padding Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Padding Bottom",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Card 1 — Custom Cakes"
+    },
+    {
+      "type": "image_picker",
+      "id": "card1_image",
+      "label": "Card 1 Image"
+    },
+    {
+      "type": "text",
+      "id": "card1_subtitle",
+      "label": "Card 1 Subtitle",
+      "default": "for a Memorable Occasion"
+    },
+    {
+      "type": "text",
+      "id": "card1_title",
+      "label": "Card 1 Title",
+      "default": "CUSTOM CAKES"
+    },
+    {
+      "type": "url",
+      "id": "card1_link",
+      "label": "Card 1 Link (Arrow URL)"
+    },
+    {
+      "type": "checkbox",
+      "id": "card1_link_new_tab",
+      "label": "Open Card 1 Link in New Tab",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Card 2 — Wedding Cakes"
+    },
+    {
+      "type": "image_picker",
+      "id": "card2_image",
+      "label": "Card 2 Image"
+    },
+    {
+      "type": "text",
+      "id": "card2_subtitle",
+      "label": "Card 2 Subtitle",
+      "default": "for a Sweet Beginning"
+    },
+    {
+      "type": "text",
+      "id": "card2_title",
+      "label": "Card 2 Title",
+      "default": "WEDDING CAKES"
+    },
+    {
+      "type": "url",
+      "id": "card2_link",
+      "label": "Card 2 Link (Arrow URL)"
+    },
+    {
+      "type": "checkbox",
+      "id": "card2_link_new_tab",
+      "label": "Open Card 2 Link in New Tab",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cake Categories",
+      "category": "Image"
+    }
+  ]
+}
+{% endschema %}

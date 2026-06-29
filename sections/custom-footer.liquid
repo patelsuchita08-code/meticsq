@@ -1,0 +1,402 @@
+{% assign custom_footer = section.id | replace: '_', '' | downcase %}
+
+<style>
+.footer-{{ custom_footer }}{
+  background:#0f0f0f;
+  color:#fff;
+  padding:60px 20px 20px;
+  font-family:Arial,sans-serif;
+}
+
+.footer-container-{{ custom_footer }}{
+  max-width:1440px;
+  margin:0 auto;
+}
+
+/* GRID */
+.footer-grid-{{ custom_footer }}{
+  display:grid;
+  grid-template-columns:1.2fr 1fr 1fr 1fr;
+  gap:60px;
+}
+
+/* HEADINGS */
+.footer-heading-{{ custom_footer }}{
+  font-size:14px;
+  font-weight:600;
+  margin-bottom:20px;
+  text-transform:uppercase;
+  color:#fff;
+  letter-spacing:.5px;
+}
+
+/* TEXT */
+.footer-text-{{ custom_footer }}{
+  color:#cfcfcf;
+  font-size:14px;
+  line-height:1.7;
+  margin-bottom:25px;
+  max-width:260px;
+}
+
+/* NEWSLETTER */
+.footer-newsletter-{{ custom_footer }}{
+  display:flex;
+  align-items:center;
+  margin-bottom:35px;
+}
+
+.footer-newsletter-{{ custom_footer }} input{
+  width:100%;
+  max-width:230px;
+  height:48px;
+  border:none;
+  outline:none;
+  border-radius:40px;
+  padding:0 18px;
+  font-size:14px;
+  background:#fff;
+}
+
+.footer-newsletter-{{ custom_footer }} button{
+  width:48px;
+  height:48px;
+  border:none;
+  border-radius:50%;
+  margin-left:10px;
+  background:#e7dfc7;
+  color:#000;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* MENU */
+.footer-menu-{{ custom_footer }}{
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+
+.footer-menu-{{ custom_footer }} li{
+  margin-bottom:16px;
+}
+
+.footer-menu-{{ custom_footer }} a{
+  color:#d7d7d7;
+  text-decoration:none;
+  font-size:14px;
+  text-transform:uppercase;
+  transition:.3s;
+}
+
+.footer-menu-{{ custom_footer }} a:hover{
+  color:#fff;
+}
+
+/* SOCIAL */
+.footer-social-{{ custom_footer }}{
+  display:flex;
+  gap:16px;
+  margin-top:10px;
+}
+
+.footer-social-{{ custom_footer }} a{
+  color:#fff;
+  font-size:20px;
+  text-decoration:none;
+}
+
+/* PAYMENT */
+.footer-payments-{{ custom_footer }}{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.footer-payments-{{ custom_footer }} img{
+  height:28px;
+  width:auto;
+  background:#fff;
+  border-radius:5px;
+  padding:4px 7px;
+}
+
+/* BOTTOM */
+.footer-bottom-{{ custom_footer }}{
+  border-top:1px solid #2a2a2a;
+  margin-top:50px;
+  padding-top:20px;
+  text-align:center;
+}
+
+.footer-bottom-{{ custom_footer }} p{
+  margin:0;
+  color:#d0d0d0;
+  font-size:14px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+
+  .footer-{{ custom_footer }}{
+    padding:40px 20px 20px;
+  }
+
+  .footer-grid-{{ custom_footer }}{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+
+  .footer-item{
+    border-bottom:1px solid #2a2a2a;
+    padding:16px 0;
+  }
+
+  .footer-heading-{{ custom_footer }}{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:0;
+    cursor:pointer;
+  }
+
+  .footer-item .footer-heading-{{ custom_footer }}::after{
+    content:"+";
+    font-size:20px;
+    font-weight:300;
+  }
+
+  .footer-item.active .footer-heading-{{ custom_footer }}::after{
+    content:"−";
+  }
+
+  .footer-menu-{{ custom_footer }}{
+    display:none;
+    padding-top:15px;
+  }
+
+  .footer-item.active .footer-menu-{{ custom_footer }}{
+    display:block;
+  }
+
+  .footer-newsletter-{{ custom_footer }} input{
+    max-width:100%;
+  }
+
+  .footer-payments-{{ custom_footer }}{
+    margin-bottom:10px;
+  }
+
+}
+</style>
+
+<footer class="footer-{{ custom_footer }}">
+  <div class="footer-container-{{ custom_footer }}">
+
+    <div class="footer-grid-{{ custom_footer }}">
+
+      <!-- COLUMN 1 -->
+      <div>
+
+        {% if section.settings.col1_heading != blank %}
+          <h3 class="footer-heading-{{ custom_footer }}">
+            {{ section.settings.col1_heading }}
+          </h3>
+        {% endif %}
+
+        {% if section.settings.col1_text != blank %}
+          <div class="footer-text-{{ custom_footer }}">
+            {{ section.settings.col1_text }}
+          </div>
+        {% endif %}
+
+        <!-- NEWSLETTER -->
+        <div class="footer-newsletter-{{ custom_footer }}">
+          <input type="email" placeholder="Email address">
+          <button>→</button>
+        </div>
+
+        <!-- SOCIAL -->
+        <h3 class="footer-heading-{{ custom_footer }}">
+          SOCIAL MEDIA
+        </h3>
+
+        <div class="footer-social-{{ custom_footer }}">
+
+  <!-- FACEBOOK -->
+  <a 
+    href="{{ section.settings.facebook | default: '#' }}" 
+    target="_blank" 
+    aria-label="Facebook"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M22 12.07C22 6.5 17.52 2 12 2C6.48 2 2 6.5 2 12.07C2 17.1 5.66 21.27 10.44 22V14.97H7.9V12.07H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.07H16.33L15.89 14.97H13.56V22C18.34 21.27 22 17.1 22 12.07Z"
+      fill="currentColor"/>
+    </svg>
+  </a>
+
+  <!-- INSTAGRAM -->
+  <a 
+    href="{{ section.settings.instagram | default: '#' }}" 
+    target="_blank" 
+    aria-label="Instagram"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M7 2H17C19.76 2 22 4.24 22 7V17C22 19.76 19.76 22 17 22H7C4.24 22 2 19.76 2 17V7C2 4.24 4.24 2 7 2ZM16.5 6.5C17.05 6.5 17.5 6.95 17.5 7.5C17.5 8.05 17.05 8.5 16.5 8.5C15.95 8.5 15.5 8.05 15.5 7.5C15.5 6.95 15.95 6.5 16.5 6.5ZM12 7C9.24 7 7 9.24 7 12C7 14.76 9.24 17 12 17C14.76 17 17 14.76 17 12C17 9.24 14.76 7 12 7ZM12 9C13.66 9 15 10.34 15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9Z"
+      fill="currentColor"/>
+    </svg>
+  </a>
+
+  <!-- LINKEDIN -->
+  <a 
+    href="{{ section.settings.linkedin | default: '#' }}" 
+    target="_blank" 
+    aria-label="LinkedIn"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M4.98 3.5C4.98 4.88 3.86 6 2.48 6C1.1 6 0 4.88 0 3.5C0 2.12 1.1 1 2.48 1C3.86 1 4.98 2.12 4.98 3.5ZM0.5 8H4.5V24H0.5V8ZM8 8H11.8V10.2H11.85C12.38 9.2 13.68 8.15 15.62 8.15C19.66 8.15 20.4 10.8 20.4 14.25V24H16.4V15.2C16.4 13.1 16.36 10.4 13.5 10.4C10.6 10.4 10.16 12.66 10.16 15.05V24H6.16V8H8Z"
+      fill="currentColor"/>
+    </svg>
+  </a>
+
+  <!-- GOOGLE -->
+  <a 
+    href="{{ section.settings.google | default: '#' }}" 
+    target="_blank" 
+    aria-label="Google"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M21.8 12.2C21.8 11.4 21.73 10.64 21.6 9.91H12V14.08H17.49C17.25 15.43 16.48 16.57 15.32 17.34V20.04H18.8C20.84 18.16 22 15.4 22 12.2H21.8Z"
+      fill="#4285F4"/>
+      <path d="M12 22C14.7 22 16.96 21.11 18.8 20.04L15.32 17.34C14.36 17.98 13.26 18.36 12 18.36C9.39 18.36 7.18 16.6 6.34 14.23H2.74V17.02C4.57 20.64 8.02 22 12 22Z"
+      fill="#34A853"/>
+      <path d="M6.34 14.23C6.12 13.59 6 12.91 6 12.2C6 11.49 6.12 10.81 6.34 10.17V7.38H2.74C1.95 8.95 1.5 10.53 1.5 12.2C1.5 13.87 1.95 15.45 2.74 17.02L6.34 14.23Z"
+      fill="#FBBC05"/>
+      <path d="M12 6.04C13.38 6.04 14.62 6.51 15.6 7.44L18.88 4.16C16.96 2.38 14.7 1.5 12 1.5C8.02 1.5 4.57 2.86 2.74 6.48L6.34 9.27C7.18 6.9 9.39 5.14 12 5.14L12 6.04Z"
+      fill="#EA4335"/>
+    </svg>
+  </a>
+
+</div>
+
+        <!-- PAYMENTS -->
+        <div class="footer-payments-{{ custom_footer }}">
+          <img src="https://cdn.shopify.com/s/files/1/0000/0001/files/eway.png" alt="">
+          <img src="https://cdn.shopify.com/s/files/1/0000/0001/files/visa.png" alt="">
+          <img src="https://cdn.shopify.com/s/files/1/0000/0001/files/paypal.png" alt="">
+          <img src="https://cdn.shopify.com/s/files/1/0000/0001/files/mastercard.png" alt="">
+          <img src="https://cdn.shopify.com/s/files/1/0000/0001/files/googlepay.png" alt="">
+        </div>
+
+      </div>
+
+      <!-- MENU COLUMNS -->
+      {% for block in section.blocks %}
+        <div class="footer-item">
+
+          {% if block.settings.heading != blank %}
+            <h3 class="footer-heading-{{ custom_footer }}">
+              {{ block.settings.heading }}
+            </h3>
+          {% endif %}
+
+          <ul class="footer-menu-{{ custom_footer }}">
+            {% for link in linklists[block.settings.menu].links %}
+              <li>
+                <a href="{{ link.url }}">
+                  {{ link.title }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="footer-bottom-{{ custom_footer }}">
+      <p>{{ section.settings.bottom_text }}</p>
+    </div>
+
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.footer-item .footer-heading-{{ custom_footer }}')
+.forEach((heading)=>{
+  heading.addEventListener('click',()=>{
+
+    if(window.innerWidth <= 768){
+      heading.parentElement.classList.toggle('active');
+    }
+
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Clean Footer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "col1_heading",
+      "label": "Left Heading",
+      "default": "KEEP ME UPDATE"
+    },
+    {
+      "type": "textarea",
+      "id": "col1_text",
+      "label": "Left Text",
+      "default": "Subscribe to get notified about Cakes launches, special offers and company news."
+    },
+    {
+      "type": "text",
+      "id": "bottom_text",
+      "label": "Bottom Text",
+      "default": "Copyright © 2026 ethereal Cake Studio"
+    },
+    {
+      "type": "url",
+      "id": "facebook",
+      "label": "Facebook"
+    },
+    {
+      "type": "url",
+      "id": "instagram",
+      "label": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "tiktok",
+      "label": "TikTok"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu Column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Clean Footer"
+    }
+  ]
+}
+{% endschema %}

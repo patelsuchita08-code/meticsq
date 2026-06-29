@@ -1,0 +1,1307 @@
+{% comment %}
+  FILE: sections/cake-collection.liquid
+  TEMPLATE: templates/collection.json
+  {
+    "sections": { "main": { "type": "cake-collection", "settings": {} } },
+    "order": ["main"]
+  }
+
+  FILTERS: Online Store > Navigation > Filters
+  Enable: Availability, Price, Product type
+{% endcomment %}
+
+{% assign sid = section.id | replace: '_', '' | downcase %}
+{% assign ppp = section.settings.products_per_page | default: 16 %}
+{% assign cols = section.settings.grid_columns | default: '4' %}
+{% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+
+{% comment %} Active filter count {% endcomment %}
+{% assign afc = 0 %}
+{% for f in collection.filters %}
+  {% assign afc = afc | plus: f.active_values.size %}
+  {% if f.type == 'price_range' %}
+    {% if f.min_value.value or f.max_value.value %}
+      {% assign afc = afc | plus: 1 %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===== VARIABLES ===== */
+#cake-{{ sid }} {
+  --gr:      {{ section.settings.color_green | default: '#2d6a2d' }};
+  --gr-lt:   {{ section.settings.color_green_light | default: '#4caf50' }};
+  --gr-pale: {{ section.settings.color_green_pale | default: '#f5f5f5' }};
+  --rd:      {{ section.settings.color_red | default: '#c62828' }};
+  --gld:     {{ section.settings.color_gold | default: '#f9a825' }};
+  --dk:      #111111;
+  --tx:      #1a1a1a;
+  --tx-lt:   #666666;
+  --g1:      #f8f8f8;
+  --g2:      #e8e8e8;
+  --g3:      #aaaaaa;
+  --bg:      #ffffff;
+  --rr:      0px;
+  --sh:      0 2px 20px rgba(0,0,0,0.08);
+  --fh:      'Cormorant Garamond', serif;
+  --fb:      'Jost', sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--fb);
+  font-size: 13px;
+  line-height: 1.6;
+}
+#cake-{{ sid }} * { box-sizing: border-box; }
+
+
+/* ===== COLLECTION BANNER ===== */
+#cake-{{ sid }} .collection-banner {
+  position: relative;
+  width: 100%;
+  min-height: 480px;
+  padding: 0;          
+  margin-bottom: 28px;
+  background: #f0eeeb;
+  overflow: hidden;
+}
+
+#cake-{{ sid }} .banner-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 55%;
+  overflow: hidden;
+}
+#cake-{{ sid }} .banner-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;        
+  object-position: center top;  
+  display: block;
+}
+#cake-{{ sid }} .banner-text {
+  position: relative;
+  z-index: 2;
+  margin-left: 52%;
+  min-height: 480px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  padding: 40px 24px 40px 0;
+}
+
+/* White box */
+#cake-{{ sid }} .banner-text-inner {
+  background: #ffffff;
+  border: 1.5px solid #1a1a1a;
+  padding: 44px 48px;
+  width: 100%;
+  margin-left: -40px;
+}
+
+#cake-{{ sid }} .banner-img-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  background: #e8e4df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}
+
+#cake-{{ sid }} .banner-text-inner h1 {
+  font-family: var(--fh);
+  font-size: 60px;
+  font-weight: 400;
+  color: var(--dk);
+  line-height: 1.0;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 0 0 20px;
+}
+
+#cake-{{ sid }} .banner-text-inner .bc-eyebrow {
+  font-family: var(--fb);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--tx-lt);
+  margin-bottom: 14px;
+}
+
+#cake-{{ sid }} .banner-text-inner .bc-desc {
+  font-family: var(--fb);
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--tx);
+  line-height: 1.8;
+}
+
+#cake-{{ sid }} .banner-text-inner .bc-desc strong,
+#cake-{{ sid }} .banner-text-inner .bc-desc b {
+  font-weight: 600;
+  color: var(--dk);
+}
+
+/* ===== BANNER BOTTOM STRIP ===== */
+#cake-{{ sid }} .banner-strip {
+  width: 100%;
+  background: var(--dk);
+  color: #fff;
+  text-align: center;
+  padding: 14px 24px;
+  font-family: var(--fb);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+/* ===== INNER WRAP ===== */
+#cake-{{ sid }} .cake-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ===== FILTER BAR — matches reference image 2 ===== */
+#cake-{{ sid }} .filter-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--g2);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-wrap: wrap;
+  min-height: 56px;
+}
+#cake-{{ sid }} .fb-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#cake-{{ sid }} .fb-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tx);
+  letter-spacing: 0.5px;
+  margin-right: 8px;
+}
+#cake-{{ sid }} .fb-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Filter dropdown trigger buttons — matches reference */
+#cake-{{ sid }} .fd-wrap {
+  position: relative;
+}
+#cake-{{ sid }} .fd-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--g2);
+  border-radius: 2px;
+  background: #fff;
+  font-family: var(--fb);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--tx);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .2s;
+  user-select: none;
+  letter-spacing: 0.3px;
+}
+#cake-{{ sid }} .fd-btn:hover,
+#cake-{{ sid }} .fd-btn.active {
+  border-color: var(--dk);
+}
+#cake-{{ sid }} .fd-btn .fd-caret {
+  font-size: 9px;
+  color: var(--tx);
+  transition: transform .2s;
+  margin-left: 2px;
+}
+#cake-{{ sid }} .fd-btn.active .fd-caret { transform: rotate(180deg); }
+#cake-{{ sid }} .fd-btn .fd-badge {
+  background: var(--dk);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: 10px;
+  margin-left: 4px;
+}
+
+/* Dropdown panel */
+#cake-{{ sid }} .fd-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid var(--dk);
+  border-radius: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,.08);
+  z-index: 200;
+  padding: 16px 18px;
+  display: none;
+}
+#cake-{{ sid }} .fd-panel.open { display: block; }
+#cake-{{ sid }} .fd-panel-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--g2);
+}
+#cake-{{ sid }} .fd-panel-hd span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tx);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+#cake-{{ sid }} .fd-reset {
+  font-size: 12px;
+  color: var(--tx-lt);
+  text-decoration: underline;
+  font-weight: 400;
+}
+#cake-{{ sid }} .fd-reset:hover { color: var(--dk); }
+
+/* Checkboxes inside panel */
+#cake-{{ sid }} .fl-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--tx);
+  padding: 5px 0;
+  transition: color .15s;
+  user-select: none;
+}
+#cake-{{ sid }} .fl-label:hover { color: var(--dk); }
+#cake-{{ sid }} .fl-label input[type=checkbox] {
+  width: 14px; height: 14px;
+  accent-color: var(--dk);
+  cursor: pointer; flex-shrink: 0;
+}
+#cake-{{ sid }} .fl-cnt { margin-left: auto; font-size: 11px; color: var(--g3); }
+
+/* Price range in panel */
+#cake-{{ sid }} .pr-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+#cake-{{ sid }} .pr-field {
+  flex: 1; display: flex; align-items: center;
+  border: 1px solid var(--g2); border-radius: 2px;
+  background: var(--g1); overflow: hidden;
+}
+#cake-{{ sid }} .pr-sym { padding: 7px 4px 7px 9px; font-size: 14px; color: var(--g3); }
+#cake-{{ sid }} .pr-field input {
+  flex: 1; border: none; background: transparent; font-size: 14px;
+  padding: 7px 8px 7px 2px; width: 0; outline: none; color: var(--tx);
+  font-family: var(--fb);
+}
+#cake-{{ sid }} .pr-hint { font-size: 11px; color: var(--g3); margin-top: 6px; }
+#cake-{{ sid }} .pr-apply {
+  display: block; margin-top: 12px; width: 100%;
+  padding: 9px; background: var(--dk); color: #fff;
+  font-family: var(--fb); font-size: 12px; font-weight: 500;
+  letter-spacing: 1px; text-transform: uppercase;
+  border: none; border-radius: 0; cursor: pointer; transition: opacity .2s;
+}
+#cake-{{ sid }} .pr-apply:hover { opacity: 0.8; }
+
+/* Active filter chips row */
+#cake-{{ sid }} .active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 24px;
+  background: var(--g1);
+  border-bottom: 1px solid var(--g2);
+}
+#cake-{{ sid }} .chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 12px; background: #fff; color: var(--tx);
+  border: 1px solid var(--g2);
+  border-radius: 0; font-size: 11px; font-weight: 500;
+  text-decoration: none; transition: all .2s;
+  letter-spacing: 0.3px;
+}
+#cake-{{ sid }} .chip:hover { background: var(--dk); color: #fff; border-color: var(--dk); }
+#cake-{{ sid }} .chip-red { color: var(--rd); border-color: #ffcdd2; }
+#cake-{{ sid }} .chip-red:hover { background: var(--rd); color: #fff; border-color: var(--rd); }
+
+/* Product count & sort right side */
+#cake-{{ sid }} .fb-count {
+  font-size: 14px;
+  color: var(--tx-lt);
+  white-space: nowrap;
+  font-weight: 400;
+}
+#cake-{{ sid }} .fb-count strong { color: var(--tx); font-weight: 500; }
+
+/* Sort label + select inline */
+#cake-{{ sid }} .sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#cake-{{ sid }} .sort-lbl {
+  font-size: 14px;
+  color: var(--tx);
+  white-space: nowrap;
+  font-weight: 400;
+}
+#cake-{{ sid }} .sort-sel {
+  padding: 6px 28px 6px 0;
+  border: none;
+  border-bottom: 1px solid var(--dk);
+  font-size: 12px;
+  color: var(--tx);
+  font-family: var(--fb);
+  outline: none;
+  cursor: pointer;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 2px center;
+  -webkit-appearance: none; appearance: none;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+/* View toggle */
+#cake-{{ sid }} .view-tog { display: flex; gap: 6px; }
+#cake-{{ sid }} .vbtn {
+  width: 28px; height: 28px; border: 1px solid var(--g2);
+  border-radius: 0; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; background: #fff; color: var(--g3); transition: all .2s;
+}
+#cake-{{ sid }} .vbtn.active { background: var(--dk); border-color: var(--dk); color: #fff; }
+#cake-{{ sid }} .vbtn svg { width: 13px; height: 13px; fill: currentColor; }
+
+/* ===== PRODUCT GRID ===== */
+#cake-{{ sid }} .cake-products { padding-top: 32px; }
+
+#cake-{{ sid }} .pgrid {
+  display: grid;
+  grid-template-columns: repeat({{ cols }}, 1fr);
+  gap: 16px;
+  transition: all .3s;
+}
+
+/* List view */
+#cake-{{ sid }} .pgrid.list-view { grid-template-columns: 1fr !important; }
+#cake-{{ sid }} .pgrid.list-view .pcard { flex-direction: row; }
+#cake-{{ sid }} .pgrid.list-view .pc-img { width: 240px; flex-shrink: 0; aspect-ratio: 1/1; }
+#cake-{{ sid }} .pgrid.list-view .pc-body { flex: 1; padding: 24px; }
+#cake-{{ sid }} .pgrid.list-view .pc-foot { padding: 0 24px 24px; border-left: none; }
+#cake-{{ sid }} .pgrid.list-view .pc-title { -webkit-line-clamp: 3; }
+
+/* ===== PRODUCT CARD — matches reference ===== */
+#cake-{{ sid }} .pcard {
+  background: #fff;
+  border-radius: 0;
+  overflow: hidden;
+  transition: box-shadow .3s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--g2);
+}
+#cake-{{ sid }} .pcard:hover {
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+}
+
+/* Wishlist */
+#cake-{{ sid }} .btn-wish {
+  position: absolute; top: 10px; right: 10px;
+  width: 30px; height: 30px; background: rgba(255,255,255,0.9);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  z-index: 3; cursor: pointer; border: none;
+  opacity: 0; transition: opacity .2s, transform .2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,.10);
+}
+#cake-{{ sid }} .pcard:hover .btn-wish,
+#cake-{{ sid }} .btn-wish.active { opacity: 1; }
+#cake-{{ sid }} .btn-wish:hover { transform: scale(1.12); }
+#cake-{{ sid }} .btn-wish svg { width: 14px; height: 14px; stroke: #c0392b; fill: none; stroke-width: 2; }
+#cake-{{ sid }} .btn-wish.active svg { fill: #c0392b; }
+
+/* Image — square ratio like reference */
+#cake-{{ sid }} .pc-img {
+  position: relative;
+  background: var(--g1);
+  aspect-ratio: 1/1;
+  overflow: hidden;
+  display: block;
+  text-decoration: none;
+}
+#cake-{{ sid }} .pc-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .5s ease;
+  display: block;
+}
+#cake-{{ sid }} .pcard:hover .pc-img img { transform: scale(1.04); }
+#cake-{{ sid }} .pc-noimg {
+  width: 100%; height: 100%; display: flex; align-items: center;
+  justify-content: center; background: #f0eeeb;
+  font-size: 48px;
+}
+
+/* Body */
+#cake-{{ sid }} .pc-body {
+  padding: 12px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+#cake-{{ sid }} .pc-type { display: none; }
+#cake-{{ sid }} .pc-title {
+  font-family: var(--fb);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dk);
+  line-height: 1.4;
+  margin-bottom: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+  text-decoration: none;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#cake-{{ sid }} .pc-title:hover { opacity: 0.65; }
+
+/* Price */
+#cake-{{ sid }} .pc-price {
+  display: flex; align-items: baseline; justify-content: center; gap: 5px;
+  margin-top: 2px; flex-wrap: wrap;
+}
+#cake-{{ sid }} .p-from {
+  font-size: 12px; font-weight: 400; color: var(--tx); letter-spacing: 0.3px;
+}
+#cake-{{ sid }} .p-now {
+  font-family: var(--fb); font-size: 13px; font-weight: 400; color: var(--tx);
+  letter-spacing: 0.3px;
+}
+#cake-{{ sid }} .p-was { font-size: 11px; color: var(--g3); text-decoration: line-through; }
+#cake-{{ sid }} .p-off {
+  font-size: 10px; font-weight: 500; color: var(--rd); letter-spacing: 0.5px;
+}
+
+/* Footer — solid black button like reference */
+#cake-{{ sid }} .pc-foot { padding: 8px 0 0; }
+#cake-{{ sid }} .btn-atc {
+  width: 100%; padding: 11px 14px;
+  background: var(--dk);
+  color: #fff;
+  font-family: var(--fb); font-size: 11px; font-weight: 500;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  border: none; border-radius: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .2s;
+}
+#cake-{{ sid }} .btn-atc:hover { opacity: 0.8; }
+#cake-{{ sid }} .btn-atc:disabled { opacity: .5; cursor: not-allowed; }
+#cake-{{ sid }} .btn-atc.added { opacity: 0.8; }
+
+#cake-{{ sid }} .btn-sold {
+  width: 100%; padding: 11px 14px;
+  background: var(--g2); color: var(--g3);
+  font-family: var(--fb); font-size: 11px; font-weight: 500;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  border: none; border-radius: 0; cursor: not-allowed; text-align: center;
+}
+
+/* ===== EMPTY ===== */
+#cake-{{ sid }} .cake-empty {
+  text-align: center; padding: 80px 20px; color: var(--tx-lt);
+}
+#cake-{{ sid }} .cake-empty .ei { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+#cake-{{ sid }} .cake-empty h3 {
+  font-family: var(--fh); font-size: 28px; color: var(--dk);
+  font-weight: 300; margin-bottom: 8px; letter-spacing: 2px; text-transform: uppercase;
+}
+#cake-{{ sid }} .cake-empty a {
+  display: inline-block; margin-top: 20px; padding: 12px 32px;
+  background: var(--dk); color: #fff; border-radius: 0;
+  font-family: var(--fb); font-weight: 500; font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+  transition: opacity .2s;
+}
+#cake-{{ sid }} .cake-empty a:hover { opacity: 0.75; }
+
+/* ===== PAGINATION ===== */
+#cake-{{ sid }} .cake-pager {
+  display: flex; justify-content: center; align-items: center;
+  gap: 4px; margin-top: 48px; flex-wrap: wrap;
+}
+#cake-{{ sid }} .cake-pager a,
+#cake-{{ sid }} .cake-pager span {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 0;
+  font-size: 12px; font-weight: 400; font-family: var(--fb);
+  text-decoration: none; transition: all .2s;
+  border: 1px solid var(--g2); background: #fff; color: var(--tx);
+  letter-spacing: 0.5px;
+}
+#cake-{{ sid }} .cake-pager a:hover { background: var(--dk); border-color: var(--dk); color: #fff; }
+#cake-{{ sid }} .cake-pager .pg-cur { background: var(--dk); border-color: var(--dk); color: #fff; }
+#cake-{{ sid }} .cake-pager .pg-off { opacity: .25; pointer-events: none; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  #cake-{{ sid }} .pgrid { grid-template-columns: repeat(3,1fr) !important; }
+}
+@media (max-width: 768px) {
+  {% comment %} #cake-{{ sid }} .collection-banner { min-height: 320px; }
+  #cake-{{ sid }} .banner-img { width: 100%; height: 320px; position: relative; }
+  #cake-{{ sid }} .banner-text { margin-left: 0; min-height: auto; padding: 24px 16px; }
+  #cake-{{ sid }} .banner-text-inner { margin-left: 0; padding: 28px 24px; }
+  #cake-{{ sid }} .banner-text-inner h1 { font-size: 36px; } {% endcomment %}
+  #cake-{{ sid }} .pgrid { grid-template-columns: repeat(2,1fr) !important; }
+  #cake-{{ sid }} .cake-inner { padding: 0 12px 48px; }
+  #cake-{{ sid }} .pgrid.list-view .pcard { flex-direction: column; }
+  #cake-{{ sid }} .pgrid.list-view .pc-img { width: 100%; }
+  #cake-{{ sid }} .filter-bar { padding: 0 12px; }
+}
+
+@media (max-width: 768px) {
+
+  #cake-{{ sid }} .collection-banner {
+    padding: 16px;
+    min-height: auto;
+    margin-bottom: 20px;
+  }
+
+  #cake-{{ sid }} .banner-img {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    border-radius: 10px;
+  }
+
+  #cake-{{ sid }} .banner-text {
+    margin-left: 0;
+    min-height: auto;
+    padding: 20px 0 0;
+  }
+
+  #cake-{{ sid }} .banner-text-inner {
+    margin-left: 0;
+    padding: 24px 20px;
+  }
+
+  #cake-{{ sid }} .banner-text-inner h1 {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 420px) {
+  #cake-{{ sid }} .pgrid { grid-template-columns: 1fr !important; }
+  #cake-{{ sid }} .banner-text h1 { font-size: 36px; }
+}
+</style>
+
+<div id="cake-{{ sid }}">
+
+  {% comment %} ===== COLLECTION BANNER — Image left + Bordered text box right ===== {% endcomment %}
+  <div class="collection-banner">
+    <div class="banner-img">
+      {% if collection.image %}
+        {{
+          collection.image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'eager',
+            alt: collection.title,
+            width: collection.image.width,
+            height: collection.image.height
+        }}
+      {% else %}
+        <div class="banner-img-placeholder">🌿</div>
+      {% endif %}
+    </div>
+    <div class="banner-text">
+      <div class="banner-text-inner">
+        {% comment %} <h1>{{ collection.title | upcase }}</h1> {% endcomment %}
+        {% if section.settings.banner_eyebrow != blank %}
+          <div class="bc-eyebrow">{{ section.settings.banner_eyebrow }}</div>
+        {% endif %}
+        {% if collection.description != blank %}
+          <div class="bc-desc">{{ collection.description }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% comment %} ===== BANNER BOTTOM STRIP ===== {% endcomment %}
+  {% if section.settings.banner_strip_text != blank %}
+    <div class="banner-strip">{{ section.settings.banner_strip_text }}</div>
+  {% endif %}
+
+  {% comment %} ===== HORIZONTAL FILTER BAR ===== {% endcomment %}
+  {% if section.settings.enable_filtering or section.settings.enable_sorting %}
+    <div class="filter-bar" id="filter-bar-{{ sid }}">
+      <div class="fb-left">
+        <span class="fb-label">Filter:</span>
+
+        {% if section.settings.enable_filtering %}
+          <form id="filter-form-{{ sid }}" action="{{ collection.url }}" method="get" data-filter-form style="display:contents">
+            <input type="hidden" name="sort_by" value="{{ sort_by }}">
+
+            {% for filter in collection.filters %}
+              {% assign has_active = false %}
+              {% if filter.active_values.size > 0 %}{% assign has_active = true %}{% endif %}
+              {% if filter.type == 'price_range' and filter.min_value.value or filter.max_value.value %}{% assign has_active = true %}{% endif %}
+
+              <div class="fd-wrap" data-filter-wrap="{{ filter.label | handleize }}">
+                <button type="button" class="fd-btn{% if has_active %} active{% endif %}" data-fd-trigger="{{ filter.label | handleize }}">
+                  {{ filter.label }}
+                  {% if has_active %}
+                    <span class="fd-badge">{{ filter.active_values.size }}</span>
+                  {% endif %}
+                  <span class="fd-caret">▾</span>
+                </button>
+
+                <div class="fd-panel" id="fd-panel-{{ sid }}-{{ filter.label | handleize }}">
+                  <div class="fd-panel-hd">
+                    <span>{{ filter.label }}</span>
+                    {% if has_active %}
+                      <a href="{{ collection.url }}" class="fd-reset">Reset</a>
+                    {% endif %}
+                  </div>
+
+                  {% case filter.type %}
+                    {% when 'boolean', 'list' %}
+                      {% for val in filter.values %}
+                        <label class="fl-label">
+                          <input
+                            type="checkbox"
+                            name="{{ val.param_name }}"
+                            value="{{ val.value }}"
+                            {% if val.active %}checked{% endif %}
+                            {% if val.count == 0 and val.active == false %}disabled{% endif %}
+                          >
+                          {{ val.label }}
+                          <span class="fl-cnt">({{ val.count }})</span>
+                        </label>
+                      {% endfor %}
+
+                    {% when 'price_range' %}
+                      <div class="pr-row">
+                        <div class="pr-field">
+                          <span class="pr-sym">₹</span>
+                          <input
+                            type="number" min="0"
+                            max="{{ filter.range_max | divided_by: 100.0 }}"
+                            name="{{ filter.min_value.param_name }}"
+                            value="{{ filter.min_value.value | divided_by: 100.0 | default: '' }}"
+                            placeholder="0"
+                          >
+                        </div>
+                        <span style="font-size:11px;color:#aaa">–</span>
+                        <div class="pr-field">
+                          <span class="pr-sym">₹</span>
+                          <input
+                            type="number" min="0"
+                            max="{{ filter.range_max | divided_by: 100.0 }}"
+                            name="{{ filter.max_value.param_name }}"
+                            value="{{ filter.max_value.value | divided_by: 100.0 | default: '' }}"
+                            placeholder="{{ filter.range_max | divided_by: 100 }}"
+                          >
+                        </div>
+                      </div>
+                      <p class="pr-hint">Max: {{ filter.range_max | money_without_trailing_zeros }}</p>
+                      <button type="button" class="pr-apply" data-price-apply>Apply</button>
+                  {% endcase %}
+                </div>
+              </div>
+            {% endfor %}
+          </form>
+        {% endif %}
+      </div>
+
+      <div class="fb-right">
+        <span class="fb-count">
+          <strong>{{ collection.products_count }}</strong> {{ collection.products_count | pluralize: 'product', 'products' }}{% if afc > 0 %}&nbsp;&middot;&nbsp;filtered{% endif %}
+        </span>
+
+        {% if section.settings.enable_sorting %}
+          <div class="sort-wrap">
+            <span class="sort-lbl">Sort by:</span>
+            <select class="sort-sel" id="sort-sel-{{ sid }}" aria-label="Sort products">
+              {% for opt in collection.sort_options %}
+                <option value="{{ opt.value }}" {% if opt.value == sort_by %}selected{% endif %}>
+                  {{ opt.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="view-tog">
+          <button class="vbtn active" id="vbtn-g-{{ sid }}" data-view="grid" title="Grid view" aria-pressed="true">
+            <svg viewBox="0 0 16 16">
+              <rect x="1" y="1" width="6" height="6" rx="0"/>
+              <rect x="9" y="1" width="6" height="6" rx="0"/>
+              <rect x="1" y="9" width="6" height="6" rx="0"/>
+              <rect x="9" y="9" width="6" height="6" rx="0"/>
+            </svg>
+          </button>
+          <button class="vbtn" id="vbtn-l-{{ sid }}" data-view="list" title="List view" aria-pressed="false">
+            <svg viewBox="0 0 16 16">
+              <rect x="1" y="2" width="14" height="2.5" rx="0"/>
+              <rect x="1" y="7" width="14" height="2.5" rx="0"/>
+              <rect x="1" y="12" width="14" height="2.5" rx="0"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% comment %} Active filter chips row {% endcomment %}
+  {% if afc > 0 %}
+    <div class="active-chips">
+      {% for filter in collection.filters %}
+        {% for val in filter.active_values %}
+          <a href="{{ val.url_to_remove }}" class="chip">× {{ val.label }}</a>
+        {% endfor %}
+      {% endfor %}
+      <a href="{{ collection.url }}" class="chip chip-red">× Clear All</a>
+    </div>
+  {% endif %}
+
+  <div class="cake-inner">
+
+    {% comment %} PRODUCT GRID {% endcomment %}
+    <div class="cake-products">
+      {% paginate collection.products by ppp %}
+
+        {% if collection.products.size > 0 %}
+          <div class="pgrid" id="pgrid-{{ sid }}">
+            {% for product in collection.products %}
+
+              {% assign has_disc = false %}
+              {% assign disc_pct = 0 %}
+              {% if product.compare_at_price > product.price %}
+                {% assign has_disc = true %}
+                {% assign saved = product.compare_at_price | minus: product.price %}
+                {% assign disc_pct = saved | times: 100 | divided_by: product.compare_at_price %}
+              {% endif %}
+
+              {% assign fv = product.selected_or_first_available_variant %}
+
+              <article class="pcard" itemscope itemtype="https://schema.org/Product">
+
+                <button
+                  class="btn-wish{% if customer and customer.tags contains product.id %} active{% endif %}"
+                  data-pid="{{ product.id }}"
+                  aria-label="Add to wishlist"
+                  title="Wishlist"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </button>
+
+                <a href="{{ product.url | within: collection }}" class="pc-img" aria-label="{{ product.title }}">
+                  {% if product.featured_image %}
+                    {{
+                      product.featured_image
+                      | image_url: width: 800
+                      | image_tag:
+                        loading: 'lazy',
+                        alt: product.featured_image.alt | default: product.title,
+                        itemprop: 'image',
+                        width: product.featured_image.width,
+                        height: product.featured_image.height
+                    }}
+                  {% else %}
+                    <div class="pc-noimg">🌿</div>
+                  {% endif %}
+                </a>
+
+                <div class="pc-body">
+                  <a href="{{ product.url | within: collection }}" class="pc-title" itemprop="name">
+                    {{ product.title }}
+                  </a>
+                  <div class="pc-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                    <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
+                    {% if product.price_varies %}
+                      <span class="p-from">From</span>
+                    {% endif %}
+                    <span class="p-now" itemprop="price" content="{{ product.price | divided_by: 100.0 }}">
+                      {{ product.price | money }}
+                    </span>
+                    {% if has_disc %}
+                      <span class="p-was">{{ product.compare_at_price | money }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="pc-foot">
+                  {% if fv.available %}
+                    <button
+                      class="btn-atc"
+                      data-variant-id="{{ fv.id }}"
+                      data-product-title="{{ product.title | escape }}"
+                      aria-label="Select options for {{ product.title | escape }}"
+                    >
+                      {{ section.settings.cart_btn_label | default: 'Select Options' }}
+                    </button>
+                  {% else %}
+                    <div class="btn-sold">Sold Out</div>
+                  {% endif %}
+                </div>
+
+              </article>
+            {% endfor %}
+          </div>
+
+          {% comment %} PAGINATION {% endcomment %}
+          {% if paginate.pages > 1 %}
+            <nav class="cake-pager" aria-label="Pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}" aria-label="Previous">‹</a>
+              {% else %}
+                <span class="pg-off">‹</span>
+              {% endif %}
+
+              {% for part in paginate.parts %}
+                {% if part.is_link %}
+                  <a href="{{ part.url }}">{{ part.title }}</a>
+                {% elsif part.title == paginate.current_page %}
+                  <span class="pg-cur" aria-current="page">{{ part.title }}</span>
+                {% else %}
+                  <span>{{ part.title }}</span>
+                {% endif %}
+              {% endfor %}
+
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}" aria-label="Next">›</a>
+              {% else %}
+                <span class="pg-off">›</span>
+              {% endif %}
+            </nav>
+          {% endif %}
+
+        {% else %}
+          <div class="cake-empty">
+            <div class="ei">🌾</div>
+            <h3>No products found</h3>
+            <p>Try removing some filters.</p>
+            <a href="{{ collection.url }}">Clear Filters</a>
+          </div>
+        {% endif %}
+
+      {% endpaginate %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ROOT = document.getElementById('cake-{{ sid }}');
+  if (!ROOT) return;
+
+  /* ─────────────────────────────────────
+     1. HORIZONTAL FILTER DROPDOWNS
+  ───────────────────────────────────── */
+  var filterForm = document.getElementById('filter-form-{{ sid }}');
+
+  function buildFilterURL() {
+    var params = new URLSearchParams();
+    var sortEl = document.getElementById('sort-sel-{{ sid }}');
+    params.set('sort_by', sortEl ? sortEl.value : '{{ sort_by }}');
+
+    if (filterForm) {
+      filterForm.querySelectorAll('input[type=checkbox]:checked').forEach(function (cb) {
+        params.append(cb.name, cb.value);
+      });
+      filterForm.querySelectorAll('input[type=number]').forEach(function (inp) {
+        if (inp.value !== '') {
+          params.set(inp.name, Math.round(parseFloat(inp.value) * 100));
+        }
+      });
+    }
+    return '{{ collection.url }}?' + params.toString();
+  }
+
+  /* Open/close dropdown panels */
+  ROOT.querySelectorAll('[data-fd-trigger]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var key   = this.getAttribute('data-fd-trigger');
+      var panel = document.getElementById('fd-panel-{{ sid }}-' + key);
+      var isOpen = panel.classList.contains('open');
+
+      ROOT.querySelectorAll('.fd-panel').forEach(function (p) { p.classList.remove('open'); });
+
+      if (!isOpen) {
+        panel.classList.add('open');
+        this.setAttribute('aria-expanded', 'true');
+      } else {
+        this.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.fd-wrap')) {
+      ROOT.querySelectorAll('.fd-panel').forEach(function (p) { p.classList.remove('open'); });
+    }
+  });
+
+  if (filterForm) {
+    filterForm.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        window.location.href = buildFilterURL();
+      });
+    });
+
+    filterForm.querySelectorAll('[data-price-apply]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.location.href = buildFilterURL();
+      });
+    });
+
+    filterForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      window.location.href = buildFilterURL();
+    });
+  }
+
+  /* ─────────────────────────────────────
+     2. SORT
+  ───────────────────────────────────── */
+  var sortSel = document.getElementById('sort-sel-{{ sid }}');
+  if (sortSel) {
+    sortSel.addEventListener('change', function () {
+      var url = new URL(window.location.href);
+      url.searchParams.set('sort_by', this.value);
+      window.location.href = url.toString();
+    });
+  }
+
+  /* ─────────────────────────────────────
+     3. GRID / LIST VIEW TOGGLE
+  ───────────────────────────────────── */
+  var grid = document.getElementById('pgrid-{{ sid }}');
+  var btnG = document.getElementById('vbtn-g-{{ sid }}');
+  var btnL = document.getElementById('vbtn-l-{{ sid }}');
+
+  function setView(v) {
+    if (!grid) return;
+    if (v === 'list') {
+      grid.classList.add('list-view');
+      btnL.classList.add('active');    btnL.setAttribute('aria-pressed','true');
+      btnG.classList.remove('active'); btnG.setAttribute('aria-pressed','false');
+    } else {
+      grid.classList.remove('list-view');
+      btnG.classList.add('active');    btnG.setAttribute('aria-pressed','true');
+      btnL.classList.remove('active'); btnL.setAttribute('aria-pressed','false');
+    }
+    try { localStorage.setItem('ba_view_{{ sid }}', v); } catch (e) {}
+  }
+
+  if (btnG) btnG.addEventListener('click', function () { setView('grid'); });
+  if (btnL) btnL.addEventListener('click', function () { setView('list'); });
+
+  try {
+    var saved = localStorage.getItem('ba_view_{{ sid }}');
+    if (saved === 'list') setView('list');
+  } catch (e) {}
+
+  /* ─────────────────────────────────────
+     4. AJAX ADD TO CART / SELECT OPTIONS
+  ───────────────────────────────────── */
+  ROOT.querySelectorAll('.btn-atc').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (this.disabled) return;
+
+      // If product has multiple variants, redirect to product page
+      var variantId = this.getAttribute('data-variant-id');
+      var productTitle = this.getAttribute('data-product-title');
+
+      // Try AJAX add first; if error (e.g. requires options), redirect
+      var self = this;
+      var origHTML = this.innerHTML;
+
+      self.disabled = true;
+      self.innerHTML = '<span style="letter-spacing:2px">Adding…</span>';
+
+      fetch('/cart/add.js', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ id: parseInt(variantId, 10), quantity: 1 })
+      })
+      .then(function (res) {
+        if (!res.ok) {
+          return res.json().then(function (err) { throw new Error(err.description || 'Error'); });
+        }
+        return res.json();
+      })
+      .then(function () {
+        self.classList.add('added');
+        self.innerHTML = '✓ Added';
+        return fetch('/cart.js', { headers: { 'Accept': 'application/json' } });
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (cart) {
+  var count = cart.item_count;
+
+  /* ── 1. Standard selectors (fallback) ── */
+  var cartSelectors = [
+    '[data-cart-count]','[data-cart-item-count]','[data-header-cart-quantity]',
+    '.cart-count','.cart-badge','.cart-item-count','.header-cart-count',
+    '.cart__count','#cart-count','#CartCount','.js-cart-count',
+    '[data-cart-bubble]','.site-header__cart-count'
+  ];
+  document.querySelectorAll(cartSelectors.join(',')).forEach(function(el){
+    el.textContent = count;
+    el.setAttribute('data-count', count);
+    el.removeAttribute('hidden');
+    if (count > 0) el.classList.remove('hidden','is-hidden','hide');
+  });
+
+  /* ── 2. Apke theme ka cart bubble (ref="cartBubble" system) ── */
+  var bubble    = document.querySelector('.cart-bubble');
+  var bubbleTxt = document.querySelector('[ref="cartBubbleCount"], .cart-bubble__text-count, #cart-bubble-text .cart-bubble__text-count');
+
+  if (bubble) {
+    if (count > 0) {
+      bubble.classList.remove('visually-hidden');
+    } else {
+      bubble.classList.add('visually-hidden');
+    }
+    /* data-maintain-ratio: 99+ ke liye hata do */
+    if (count <= 99) {
+      bubble.setAttribute('data-maintain-ratio', '');
+    } else {
+      bubble.removeAttribute('data-maintain-ratio');
+    }
+  }
+
+  if (bubbleTxt) {
+    bubbleTxt.textContent = count <= 99 ? count : '99+';
+    if (count > 0) {
+      bubbleTxt.classList.remove('hidden');
+    } else {
+      bubbleTxt.classList.add('hidden');
+    }
+  }
+
+  /* ── 3. Shopify sections re-render (most reliable) ── */
+  fetch('/?sections=header')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (!data || !data.header) return;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = data.header;
+
+      /* Sirf cart bubble replace karo, poora header nahi */
+      var newBubble = tmp.querySelector('.cart-bubble');
+      var oldBubble = document.querySelector('.cart-bubble');
+      if (newBubble && oldBubble) {
+        oldBubble.outerHTML = newBubble.outerHTML;
+      }
+    })
+    .catch(function(){});
+
+  /* ── 4. Theme events ── */
+  document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true, detail: { cart: cart } }));
+  document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true, detail: { cart: cart } }));
+  if (window.jQuery) {
+    jQuery(document).trigger('cart.requestComplete', [cart]);
+  }
+  document.dispatchEvent(new CustomEvent('cart:open', { bubbles: true }));
+        setTimeout(function () {
+          self.classList.remove('added');
+          self.innerHTML = origHTML;
+          self.disabled  = false;
+        }, 2200);
+      })
+      .catch(function () {
+        // On error, navigate to product page for option selection
+        self.innerHTML = origHTML;
+        self.disabled  = false;
+        var link = ROOT.querySelector('.pc-img[href]') || null;
+        // find the parent card's link
+        var card = self.closest('.pcard');
+        if (card) {
+          var imgLink = card.querySelector('.pc-img');
+          if (imgLink && imgLink.href) {
+            window.location.href = imgLink.href;
+            return;
+          }
+        }
+      });
+    });
+  });
+
+  /* ─────────────────────────────────────
+     5. WISHLIST
+  ───────────────────────────────────── */
+  function getWL() {
+    try { return JSON.parse(localStorage.getItem('ba_wishlist') || '[]'); } catch (e) { return []; }
+  }
+  function saveWL(list) {
+    try { localStorage.setItem('ba_wishlist', JSON.stringify(list)); } catch (e) {}
+  }
+
+  var wl = getWL();
+  ROOT.querySelectorAll('.btn-wish').forEach(function (btn) {
+    if (wl.indexOf(btn.getAttribute('data-pid')) > -1) {
+      btn.classList.add('active');
+    }
+    btn.addEventListener('click', function () {
+      var pid  = this.getAttribute('data-pid');
+      var list = getWL();
+      var idx  = list.indexOf(pid);
+      if (idx > -1) {
+        list.splice(idx, 1);
+        this.classList.remove('active');
+      } else {
+        list.push(pid);
+        this.classList.add('active');
+      }
+      saveWL(list);
+    });
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "cake Collection Page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Banner"
+    },
+    {
+      "type": "text",
+      "id": "banner_eyebrow",
+      "label": "Banner subtitle text",
+      "info": "Shown below the title in small caps. E.g. 'For That Modern Floral Flair'"
+    },
+    {
+      "type": "text",
+      "id": "banner_strip_text",
+      "label": "Banner strip text (below banner)",
+      "info": "Full-width dark strip below the banner. E.g. 'Minimum lead time 10 days · Custom sizes available'"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8, "max": 48, "step": 4, "default": 16
+    },
+    {
+      "type": "select",
+      "id": "grid_columns",
+      "label": "Desktop columns",
+      "options": [
+        { "value": "3", "label": "3 columns" },
+        { "value": "4", "label": "4 columns" },
+        { "value": "5", "label": "5 columns" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "header",
+      "content": "Filters & Sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable filters",
+      "default": true,
+      "info": "Online Store → Navigation → Filters — enable Availability, Price, Product type"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sort dropdown",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Labels"
+    },
+    {
+      "type": "text",
+      "id": "cart_btn_label",
+      "label": "Button text on product card",
+      "default": "Select Options"
+    },
+    {
+      "type": "header",
+      "content": "Brand Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_green",
+      "label": "Primary color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "color_green_light",
+      "label": "Accent color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "color_green_pale",
+      "label": "Background pale",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "color_red",
+      "label": "Sale / alert color",
+      "default": "#c62828"
+    },
+    {
+      "type": "color",
+      "id": "color_gold",
+      "label": "Highlight color",
+      "default": "#f9a825"
+    }
+  ],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "cake Collection Page"
+    }
+  ]
+}
+{% endschema %}

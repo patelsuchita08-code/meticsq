@@ -1,0 +1,455 @@
+{% comment %}
+  Instagram Media Gallery Section
+  File: sections/instagram-gallery.liquid
+  
+  Instructions:
+  1. Is file ko copy karo: sections/instagram-gallery.liquid
+  2. Shopify Admin > Online Store > Themes > Edit Code > Sections > Add new section
+  3. File ka naam rakho: instagram-gallery
+  4. Ye code paste karo aur Save karo
+  5. Theme Customizer mein "Add section" se "Instagram Gallery" add karo
+{% endcomment %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+
+<section class="ig-gallery-section" id="ig-gallery-{{ section.id }}">
+
+  <div class="ig-gallery-header">
+    {% if section.settings.title != blank %}
+      <h2 class="ig-gallery-title">{{ section.settings.title }}</h2>
+    {% endif %}
+    {% if section.settings.instagram_handle != blank %}
+      <a
+        href="https://instagram.com/{{ section.settings.instagram_handle | remove: '@' }}"
+        target="_blank"
+        rel="noopener"
+        class="ig-gallery-handle"
+      >@{{ section.settings.instagram_handle | remove: '@' }}</a>
+    {% endif %}
+  </div>
+
+  <div class="ig-gallery-grid" id="ig-grid-{{ section.id }}">
+    {% for block in section.blocks %}
+      {% if block.type == 'media_item' %}
+        <div class="ig-media-item" {{ block.shopify_attributes }}>
+
+          {% if block.settings.media_type == 'video' and block.settings.video != blank %}
+            <div class="ig-media-inner ig-video-wrap">
+              {{
+                block.settings.video
+                | video_tag:
+                  autoplay: true,
+                  muted: true,
+                  loop: true,
+                  playsinline: true,
+                  class: 'ig-video'
+              }}
+              <div class="ig-overlay"></div>
+              <span class="ig-center-icon ig-play-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+            </div>
+
+          {% elsif block.settings.image != blank %}
+            <div class="ig-media-inner ig-image-wrap">
+              {{
+                block.settings.image
+                | image_url: width: 600
+                | image_tag:
+                  loading: 'lazy',
+                  class: 'ig-image',
+                  alt: block.settings.image.alt | default: section.settings.title
+              }}
+              <div class="ig-overlay"></div>
+              <span class="ig-center-icon ig-insta-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+            </div>
+
+          {% else %}
+            <div class="ig-media-inner ig-placeholder">
+              <i class="ti ti-photo" aria-hidden="true"></i>
+            </div>
+          {% endif %}
+
+          {% if block.settings.link != blank %}
+            <a href="{{ block.settings.link }}" class="ig-item-link" aria-label="View post" {% if block.settings.open_new_tab %}target="_blank" rel="noopener"{% endif %}></a>
+          {% endif %}
+
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    {% if section.blocks.size == 0 %}
+      <div class="ig-empty-state">
+        <i class="ti ti-photo" aria-hidden="true"></i>
+        <p>Theme customizer mein media blocks add karo</p>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if section.settings.show_follow_btn and section.settings.instagram_handle != blank %}
+    <div class="ig-follow-wrap">
+      <a
+        href="https://instagram.com/{{ section.settings.instagram_handle | remove: '@' }}"
+        target="_blank"
+        rel="noopener"
+        class="ig-follow-btn"
+      >
+        <i class="ti ti-brand-instagram" aria-hidden="true"></i>
+        Follow us on Instagram
+      </a>
+    </div>
+  {% endif %}
+
+</section>
+
+<style>
+  #ig-gallery-{{ section.id }} {
+    padding: {{ section.settings.section_padding_top }}px 0 {{ section.settings.section_padding_bottom }}px;
+    background: {{ section.settings.bg_color }};
+  }
+
+  #ig-gallery-{{ section.id }} .ig-gallery-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-gallery-title {
+    font-size: 36px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 30px;
+    color: {{ section.settings.text_color }};
+  }
+
+  #ig-gallery-{{ section.id }} .ig-gallery-handle {
+    font-size: 14px;
+    color: {{ section.settings.handle_color }};
+    text-decoration: none;
+  }
+  #ig-gallery-{{ section.id }} .ig-gallery-handle:hover {
+    text-decoration: underline;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+    {% comment %} gap: {{ section.settings.grid_gap }}px; {% endcomment %}
+    padding: 0 40px;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-media-item {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-media-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-media-item:hover .ig-image {
+    transform: scale(1.07);
+  }
+
+  #ig-gallery-{{ section.id }} .ig-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.3s ease;
+    pointer-events: none;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-media-item:hover .ig-overlay {
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  #ig-gallery-{{ section.id }} .ig-center-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    color: #fff;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  }
+
+  #ig-gallery-{{ section.id }} .ig-media-item:hover .ig-center-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  #ig-gallery-{{ section.id }} .ig-item-link {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+  }
+  #ig-gallery-{{ section.id }} .ig-placeholder i {
+    font-size: 32px;
+    color: #ccc;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    gap: 8px;
+    color: #aaa;
+  }
+  #ig-gallery-{{ section.id }} .ig-empty-state i {
+    font-size: 36px;
+  }
+  #ig-gallery-{{ section.id }} .ig-empty-state p {
+    font-size: 14px;
+    margin: 0;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-follow-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  #ig-gallery-{{ section.id }} .ig-follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border: 1.5px solid {{ section.settings.text_color }};
+    color: {{ section.settings.text_color }};
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  #ig-gallery-{{ section.id }} .ig-follow-btn:hover {
+    background: {{ section.settings.text_color }};
+    color: {{ section.settings.bg_color }};
+  }
+  #ig-gallery-{{ section.id }} .ig-follow-btn i {
+    font-size: 18px;
+  }
+
+  /* Mobile responsive */
+  @media screen and (max-width: 768px) {
+    #ig-gallery-{{ section.id }} .ig-gallery-grid {
+      grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
+    }
+    #ig-gallery-{{ section.id }} .ig-gallery-grid {
+        padding:0 10px;
+    }
+    #ig-gallery-{{ section.id }} .ig-gallery-title {
+    font-size: 24px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Instagram Gallery",
+  "tag": "section",
+  "class": "ig-gallery-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "JOIN OUR INSTAGRAM COMMUNITY"
+    },
+    {
+      "type": "text",
+      "id": "instagram_handle",
+      "label": "Instagram Handle",
+      "default": "@yourbrand",
+      "info": "Example: @ethereal.cakestudio"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_follow_btn",
+      "label": "Follow Button dikhao",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Grid Settings"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns (Desktop)",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "Columns (Mobile)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Gap between items (px)",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Title & Button Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "handle_color",
+      "label": "Instagram Handle Color",
+      "default": "#888888"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Padding Top (px)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Padding Bottom (px)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "media_item",
+      "name": "Media Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "media_type",
+          "label": "Media Type",
+          "options": [
+            { "value": "image", "label": "Image" },
+            { "value": "video", "label": "Video" }
+          ],
+          "default": "image",
+          "info": "Image ya Video choose karo"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Image upload karo (Media Type = Image hona chahiye)"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video",
+          "info": "Video upload karo (Media Type = Video hona chahiye)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (optional)",
+          "info": "Click karne par kahan jaaye"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Naye tab mein open karo",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Gallery",
+      "blocks": [
+        { "type": "media_item" },
+        { "type": "media_item" },
+        { "type": "media_item" },
+        { "type": "media_item" },
+        { "type": "media_item" }
+      ]
+    }
+  ],
+  "max_blocks": 20
+}
+{% endschema %}

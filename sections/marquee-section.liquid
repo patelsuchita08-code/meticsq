@@ -1,0 +1,164 @@
+{% style %}
+.marquee-wrapper-custom {
+  overflow: hidden;
+  background: #f1e2df;
+  padding: 25px 0;
+}
+
+.marquee-track-custom {
+  display: flex;
+  width: max-content;
+  animation: marqueeMoveCustom linear infinite;
+}
+
+.marquee-content-custom {
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  white-space: nowrap;
+   padding-right:50px;
+}
+
+.marquee-item-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marquee-item-custom img {
+  width: 30px;
+  height:30px;
+  object-fit: contain;
+}
+
+.marquee-text-custom {
+  font-size: 20px;
+  color: #273024;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* CONTINUOUS SCROLL */
+
+@keyframes marqueeMoveCustom {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+  .marquee-wrapper-custom {
+    padding: 14px 0;
+  }
+
+  .marquee-content-custom {
+    gap: 30px;
+  }
+
+  .marquee-item-custom {
+    gap: 8px;
+  }
+
+  .marquee-item-custom img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .marquee-text-custom {
+    font-size: 12px;
+  }
+
+}
+{% endstyle %}
+
+<div class="marquee-wrapper-custom">
+
+  <div 
+    class="marquee-track-custom"
+    style="animation-duration: {{ section.settings.speed }}s;"
+  >
+
+    {% for i in (1..2) %}
+
+      <div class="marquee-content-custom">
+
+        {% for block in section.blocks %}
+
+          <div class="marquee-item-custom">
+
+            {% if block.settings.icon != blank %}
+              <img 
+                src="{{ block.settings.icon | image_url: width: 100 }}" 
+                alt=""
+              >
+            {% endif %}
+
+            {% if block.settings.text != blank %}
+              <div class="marquee-text-custom">
+                {{ block.settings.text }}
+              </div>
+            {% endif %}
+
+          </div>
+
+        {% endfor %}
+
+      </div>
+
+    {% endfor %}
+
+  </div>
+
+</div>
+
+{% schema %}
+{
+  "name": "Image Marquee",
+  "settings": [
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Speed",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "default": 40
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Marquee Item",
+      "settings": [
+
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon"
+        },
+
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Image Marquee"
+    }
+  ]
+}
+{% endschema %}

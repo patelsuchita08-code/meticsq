@@ -1,0 +1,207 @@
+{% assign pit = section.id | replace: '_', '' | downcase %}
+
+<style>
+  #shopify-section-template--20182073540710__product_information_tabs_PRPAEA {
+    padding: 60px;
+}
+.pit-wrap-{{ pit }}{
+  width:100%;
+  max-width:1280px;
+  margin:20px auto;
+  background: #FDF9FF;
+  border-radius:6px;
+  padding:20px 24px;
+  box-sizing:border-box;
+}
+.pit-tabs-{{ pit }}{
+  display:flex;
+  gap:0;
+  border-bottom:1px solid #ebebeb;
+  {% comment %} overflow-x:auto; {% endcomment %}
+}
+.pit-tab-{{ pit }}{
+  background:none;
+  border:none;
+  padding:10px 16px;
+  cursor:pointer;
+  font-size:16px;
+  color:#999;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  font-weight:400;
+}
+.pit-tab-{{ pit }}.active{
+ color:#111;
+  border-bottom:2px solid #111;
+  font-weight:600;
+  margin-bottom:-1px;
+}
+.pit-content-{{ pit }}{
+  display:none;
+  padding-top:14px;
+}
+.pit-content-{{ pit }}.active{
+  display:block;
+}
+.pit-text-{{ pit }}{
+  font-size:16px;
+  line-height:1.6;
+  color:#333;
+}
+.pit-text-{{ pit }} h4{
+  margin-bottom:6px;
+  font-size:14px;
+  font-weight:700;
+  color:#111;
+}
+.pit-text-{{ pit }} p{
+  margin-bottom:10px;
+}
+@media(max-width:749px){
+  #shopify-section-template--20182073540710__product_information_tabs_PRPAEA {
+    padding: 40px 0;
+  }
+  .pit-wrap-{{ pit }}{
+    padding:14px;
+  }
+  .pit-tab-{{ pit }}{
+    font-size:12px;
+    padding:9px 11px;
+  }
+  .pit-tabs-{{ pit }}{
+    border-bottom:0.5px solid #e8e8e8;
+      overflow-x:auto;
+  }
+}
+</style>
+
+<div class="pit-wrap-{{ pit }}">
+
+  <div class="pit-tabs-{{ pit }}">
+
+    {% assign first_set = false %}
+
+    {% for block in section.blocks %}
+      {% assign mv = product.metafields.custom[block.settings.metafield_key] %}
+      {% if mv != blank %}
+        {% unless first_set %}
+          {% assign first_id = block.id %}
+          {% assign first_set = true %}
+        {% endunless %}
+        <button
+          class="pit-tab-{{ pit }}{% if block.id == first_id %} active{% endif %}"
+          data-tab="{{ block.id }}"
+        >
+          {{ block.settings.tab_label }}
+        </button>
+      {% endif %}
+    {% endfor %}
+
+  </div>
+
+  {% for block in section.blocks %}
+    {% assign mv = product.metafields.custom[block.settings.metafield_key] %}
+    {% if mv != blank %}
+      <div
+        class="pit-content-{{ pit }}{% if block.id == first_id %} active{% endif %}"
+        data-content="{{ block.id }}"
+      >
+        <div class="pit-text-{{ pit }}">
+          {{ mv | metafield_tag }}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+
+</div>
+
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.pit-tab-{{ pit }}');
+  var contents = document.querySelectorAll('.pit-content-{{ pit }}');
+
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var target = tab.getAttribute('data-tab');
+
+      tabs.forEach(function(b){ b.classList.remove('active'); });
+      contents.forEach(function(c){ c.classList.remove('active'); });
+
+      tab.classList.add('active');
+
+      var active = document.querySelector('.pit-content-{{ pit }}[data-content="'+target+'"]');
+      if(active){ active.classList.add('active'); }
+    });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product metafield tabs",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Tab label",
+          "default": "Cake Design"
+        },
+        {
+          "type": "text",
+          "id": "metafield_key",
+          "label": "Metafield key",
+          "default": "cake_design",
+          "info": "Namespace automatically custom use hoga"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product metafield tabs",
+      "blocks": [
+        {
+          "type": "tab",
+          "settings": {
+            "tab_label": "Cake Design",
+            "metafield_key": "cake_design"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "tab_label": "Allergens",
+            "metafield_key": "allergens"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "tab_label": "Non - Edible Items",
+            "metafield_key": "non_edible_items"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "tab_label": "Pickup & Delivery",
+            "metafield_key": "pickup_delivery"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "tab_label": "Terms of Use",
+            "metafield_key": "terms_of_use"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

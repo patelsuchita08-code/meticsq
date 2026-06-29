@@ -1,0 +1,275 @@
+{% schema %}
+{
+  "name": "Dynamic Info Boxes",
+  "settings": [
+
+    {
+      "type": "textarea",
+      "id": "top_text",
+      "label": "Top Text"
+    },
+
+    {
+      "type": "color",
+      "id": "top_text_color",
+      "label": "Top Text Color",
+      "default": "#222222"
+    },
+
+    {
+      "type": "range",
+      "id": "top_text_size",
+      "label": "Top Text Size",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    }
+
+  ],
+
+  "blocks": [
+    {
+      "type": "box",
+      "name": "Info Box",
+      "settings": [
+
+        {
+          "type": "checkbox",
+          "id": "enable_bg",
+          "label": "Enable Box Background",
+          "default": false
+        },
+
+        {
+          "type": "color",
+          "id": "box_bg",
+          "label": "Box Background Color",
+          "default": "#ece7e2"
+        },
+
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        }
+
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Dynamic Info Boxes"
+    }
+  ]
+}
+{% endschema %}
+
+<section class="dynamic-info-section">
+
+  {% if section.settings.top_text != blank %}
+    <div class="dynamic-info-top-text">
+      {{ section.settings.top_text }}
+    </div>
+  {% endif %}
+
+  <div class="dynamic-info-grid">
+
+    {% for block in section.blocks %}
+
+      <div 
+        class="dynamic-info-card"
+        style="
+          {% if block.settings.enable_bg %}
+            background: {{ block.settings.box_bg }};
+          {% else %}
+            background: transparent;
+          {% endif %}
+        "
+      >
+
+        {% if block.settings.image != blank %}
+          <div class="dynamic-info-image">
+            <img 
+              src="{{ block.settings.image | image_url: width: 200 }}"
+              alt="{{ block.settings.heading }}"
+            >
+          </div>
+        {% endif %}
+
+        {% if block.settings.heading != blank %}
+          <h3 class="dynamic-info-heading">
+            {{ block.settings.heading }}
+          </h3>
+        {% endif %}
+
+        {% if block.settings.text != blank %}
+          <div class="dynamic-info-text">
+            {{ block.settings.text }}
+          </div>
+        {% endif %}
+
+      </div>
+
+    {% endfor %}
+
+  </div>
+
+</section>
+
+<style>
+
+.dynamic-info-section{
+  width:100%;
+  padding:60px 20px;
+}
+
+/* TOP TEXT */
+
+.dynamic-info-top-text{
+  max-width:1000px;
+  margin:0 auto 45px;
+
+  text-align:center;
+
+  font-size:{{ section.settings.top_text_size }}px;
+  line-height:1.7;
+  color:{{ section.settings.top_text_color }};
+}
+
+/* GRID */
+
+.dynamic-info-grid{
+  max-width:1300px;
+  margin:0 auto;
+
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:22px;
+}
+
+/* CARD */
+
+.dynamic-info-card{
+  border-radius:30px;
+  padding:30px 22px;
+  transition:0.3s ease;
+}
+
+.dynamic-info-card:hover{
+  transform:translateY(-5px);
+}
+
+
+/* IMAGE */
+
+.dynamic-info-image{
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  background: #ffffff;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  margin-bottom:18px;
+}
+
+.dynamic-info-image img{
+  width:84px;
+  height:auto;
+  display:block;
+  object-fit:contain;
+}
+
+/* HEADING */
+
+.dynamic-info-heading{
+  margin:0 0 12px;
+  font-size:24px;
+  line-height:1.3;
+  font-weight:600;
+  color: #02000F;
+}
+
+/* TEXT */
+
+.dynamic-info-text{
+  font-size:16px;
+  font-weight:400;
+  line-height:28px;
+  color: #4E4E4E;
+}
+
+/* TABLET */
+
+@media screen and (max-width:990px){
+
+  .dynamic-info-grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+}
+
+/* MOBILE */
+
+@media screen and (max-width:768px){
+
+  .dynamic-info-section{
+    padding:40px 15px;
+  }
+
+  .dynamic-info-top-text{
+    font-size:12px;
+    line-height:1.6;
+    margin-bottom:30px;
+  }
+
+  .dynamic-info-grid{
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+  }
+
+  .dynamic-info-card{
+    padding:20px 15px;
+    border-radius:18px;
+  }
+
+  .dynamic-info-image{
+    margin-bottom:14px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .dynamic-info-image img{
+    width:40px;
+  }
+
+  .dynamic-info-heading{
+    font-size:16px;
+    margin-bottom:8px;
+  }
+
+  .dynamic-info-text{
+    font-size:13px;
+    line-height:1.6;
+  }
+
+}
+
+</style>
