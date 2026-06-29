@@ -17,7 +17,7 @@ class AccordionCustom extends HTMLElement {
     const summary = this.details.querySelector('summary');
 
     if (!(summary instanceof HTMLElement)) throw new Error('Summary element not found');
-
+    console.log("ytyty");
     return summary;
   }
 
